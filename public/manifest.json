@@ -1,0 +1,16 @@
+{
+  "name": "Research RAG",
+  "short_name": "Research RAG",
+  "description": "Plataforma de pesquisa assistida por RAG.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#03428e",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": [],
+  "categories": ["productivity", "utilities"],
+  "lang": "pt-BR",
+  "dir": "ltr"
+}
