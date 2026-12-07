@@ -29,7 +29,6 @@ import {
 import {
   ChevronDown,
   ChevronUp,
-  KeyRound,
   Menu,
   LogOut,
   Settings2,
@@ -182,7 +181,7 @@ export default function NavbarLateral({
             <div className={isExpanded ? "min-w-0 flex-1" : ""}>
               <NextLink
                 className="flex items-center gap-2 text-white"
-                href="/sistema/dashboard"
+                href="/sistema/chat"
                 onClick={() => setIsExpanded(false)}
               >
                 <Logo className="shrink-0 text-white" size={32} />
@@ -271,7 +270,8 @@ export default function NavbarLateral({
                         className={clsx(
                           "flex items-center gap-3 rounded-lg p-2 transition-colors duration-150",
                           isExpanded ? "w-full" : "justify-center",
-                          pathname === item.href
+                          pathname === item.href ||
+                            pathname.startsWith(`${item.href}/`)
                             ? "bg-white text-primary shadow-sm"
                             : "text-white hover:bg-white/10",
                         )}
@@ -386,13 +386,6 @@ export default function NavbarLateral({
                     <p className="font-bold">{displayName}</p>
                   </DropdownItem>
                   <DropdownItem
-                    key="mudar-senha"
-                    startContent={<KeyRound size={18} />}
-                    onPress={() => router.push("/auth/mudar-senha")}
-                  >
-                    Alterar senha
-                  </DropdownItem>
-                  <DropdownItem
                     key="logout"
                     color="danger"
                     startContent={<LogOut size={18} />}
@@ -456,7 +449,7 @@ export default function NavbarLateral({
                 <div className="mb-4 flex w-full items-center justify-center gap-2 text-white">
                   <NextLink
                     className="flex items-center gap-2"
-                    href="/sistema/dashboard"
+                    href="/sistema/chat"
                     onClick={() => setIsNavOpen(false)}
                   >
                     <Logo size={36} />
@@ -508,16 +501,6 @@ export default function NavbarLateral({
                       <DropdownItem key="profile" className="h-14 gap-2">
                         <p className="font-bold">Conectado como</p>
                         <p className="font-bold">{displayName}</p>
-                      </DropdownItem>
-                      <DropdownItem
-                        key="mudar-senha"
-                        startContent={<KeyRound size={18} />}
-                        onPress={() => {
-                          setIsNavOpen(false);
-                          router.push("/auth/mudar-senha");
-                        }}
-                      >
-                        Alterar senha
                       </DropdownItem>
                       <DropdownItem
                         key="logout"

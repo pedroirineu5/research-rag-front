@@ -15,6 +15,7 @@ import { AlertTriangle, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 
 import { BrandLoader } from "@/components/atoms/brand-loader";
 import { Input } from "@/components/atoms/input";
+import SrdAttribution from "@/components/common/SrdAttribution";
 import { ThemeSwitcher } from "@/components/common/ThemeSwitcher";
 import { Logo } from "@/components/icons";
 import { siteConfig } from "@/config/site";
@@ -56,7 +57,7 @@ export default function LoginPage() {
       }
     } catch {
       setLoginError(
-        "Erro de conexão. Verifique sua internet e tente novamente.",
+        "Erro de conexão com a API. Verifique se o backend está em execução.",
       );
     }
   };
@@ -70,7 +71,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-auth-gradient p-6 transition-colors duration-300 dark:bg-auth-gradient-dark">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-auth-gradient p-6 transition-colors duration-300 dark:bg-auth-gradient-dark">
       <div className="absolute right-8 top-6">
         <ThemeSwitcher />
       </div>
@@ -85,7 +86,7 @@ export default function LoginPage() {
               {siteConfig.name}
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
-              Entre com suas credenciais para continuar
+              Entre para consultar regras e criar personagens no SRD 5.2.1
             </p>
           </div>
         </CardHeader>
@@ -103,6 +104,7 @@ export default function LoginPage() {
               label="E-mail"
               mensagemErro={errors.email?.message}
               placeholder="seu.email@exemplo.com"
+              type="email"
               variante="underlined"
             />
 
@@ -135,15 +137,6 @@ export default function LoginPage() {
               variante="underlined"
             />
 
-            <div className="flex justify-end">
-              <Link
-                className="text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
-                href="/auth/esqueci-senha"
-              >
-                Esqueceu sua senha?
-              </Link>
-            </div>
-
             {loginError && (
               <div
                 className="flex items-center gap-3 rounded-md border border-red-400/50 bg-red-100/70 px-4 py-2 text-sm text-red-800 dark:border-red-700/60 dark:bg-red-900/40 dark:text-red-300"
@@ -161,7 +154,7 @@ export default function LoginPage() {
               isLoading={isSubmitting}
               type="submit"
             >
-              {isSubmitting ? "Acessando..." : "Acessar Sistema"}
+              {isSubmitting ? "Acessando..." : "Entrar"}
             </Button>
           </CardBody>
 
@@ -178,6 +171,10 @@ export default function LoginPage() {
           </CardFooter>
         </form>
       </Card>
+
+      <footer className="max-w-lg px-2 text-center">
+        <SrdAttribution />
+      </footer>
     </main>
   );
 }

@@ -14,7 +14,7 @@ export interface LoginCredentials {
 }
 
 export interface RegisterData {
-  name: string;
+  name?: string;
   email: string;
   password: string;
 }
@@ -55,7 +55,7 @@ interface AuthState {
 }
 
 const getApiUrl = () =>
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8002";
 
 export function extractApiErrorMessage(
   error: unknown,
@@ -101,16 +101,18 @@ export function extractApiErrorMessage(
 }
 
 function mapUserFromApi(userData: any): User {
+  const email = userData?.email ?? "";
+  const derivedName = email ? email.split("@")[0] : "";
   const fullName =
     userData?.name ||
     [userData?.first_name, userData?.last_name].filter(Boolean).join(" ") ||
-    "";
+    derivedName;
 
   return {
     id: userData?.id ?? "",
-    email: userData?.email ?? "",
+    email,
     name: fullName,
-    firstName: userData?.first_name || userData?.name || "",
+    firstName: userData?.first_name || userData?.name || derivedName,
     lastName: userData?.last_name || "",
     isActive: userData?.is_active ?? true,
     avatar: userData?.avatar ?? undefined,
@@ -228,7 +230,6 @@ export const useAuthStore = create<AuthState>()(
             await axios.post(
               `${apiUrl}${AUTH_ENDPOINTS.register}`,
               {
-                name: data.name,
                 email: data.email,
                 password: data.password,
               },
@@ -256,23 +257,6 @@ export const useAuthStore = create<AuthState>()(
         },
 
         logout: async () => {
-          const apiUrl = getApiUrl();
-          const token = get().accessToken;
-
-          if (token) {
-            try {
-              await axios.post(
-                `${apiUrl}${AUTH_ENDPOINTS.logout}`,
-                {},
-                {
-                  headers: { Authorization: `Bearer ${token}` },
-                },
-              );
-            } catch {
-              // Limpeza local ocorre mesmo se o endpoint falhar ou não existir.
-            }
-          }
-
           set({
             user: null,
             accessToken: null,

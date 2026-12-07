@@ -14,16 +14,23 @@ export function proxy(request: NextRequest) {
   const connectSrc = ["'self'", "https:"];
 
   if (process.env.NODE_ENV === "development") {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8002";
+
+    connectSrc.push(
+      "http://localhost:8000",
+      "http://127.0.0.1:8000",
+      "http://localhost:8002",
+      "http://127.0.0.1:8002",
+    );
 
     try {
       const { origin } = new URL(apiUrl);
 
-      if (origin.startsWith("http://")) {
+      if (origin.startsWith("http://") && !connectSrc.includes(origin)) {
         connectSrc.push(origin);
       }
     } catch {
-      // URL inválida: mantém apenas 'self' e https:
+      // URL inválida: mantém origens locais de dev e https:
     }
   }
 

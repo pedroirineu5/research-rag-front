@@ -36,8 +36,8 @@ export function WorkInProgressOverlay({
           {/* Ícone animado */}
           <motion.div
             animate="animate"
-            variants={marteladaVariants}
             style={{ originX: 0.15, originY: 0.85 }} // pivô no cabo
+            variants={marteladaVariants}
           >
             <Hammer
               className="h-14 w-14 text-blue-950 dark:text-blue-700"

@@ -14,6 +14,7 @@ const nextConfig = {
     resolveAlias: {
       "@": "./",
       "@/components": "./components",
+      "@/features": "./features",
       "@/lib": "./lib",
       "@/models": "./models",
       "@/types": "./types",

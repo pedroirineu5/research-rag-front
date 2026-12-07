@@ -3,8 +3,8 @@ import { Metadata } from "next";
 import SystemLayoutClient from "./SystemLayoutClient";
 
 export const metadata: Metadata = {
-  title: "Página Inicial",
-  description: "Sistema de gestão",
+  title: "Assistente RPG",
+  description: "Consulte regras e crie personagens com base no D&D SRD 5.2.1",
 };
 
 export default function SystemLayout({

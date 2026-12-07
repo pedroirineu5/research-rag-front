@@ -1,5 +1,5 @@
 import React from "react";
-import { HomeIcon } from "lucide-react";
+import { BookOpen, MessageSquare } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -14,11 +14,17 @@ export interface NavGroup {
 
 export const navGroups: NavGroup[] = [
   {
+    label: "Navegação",
     items: [
       {
+        href: "/sistema/chat",
+        icon: <MessageSquare size={22} />,
+        label: "Chat RPG",
+      },
+      {
         href: "/sistema/dashboard",
-        icon: <HomeIcon size={24} />,
-        label: "Início",
+        icon: <BookOpen size={22} />,
+        label: "Sistemas & Licença",
       },
     ],
   },

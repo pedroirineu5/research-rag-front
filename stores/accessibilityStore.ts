@@ -23,7 +23,10 @@ interface AccessibilityState {
 }
 
 function clamp(valor: number): number {
-  return Math.min(ESCALA_MAX, Math.max(ESCALA_MIN, Math.round(valor * 1000) / 1000));
+  return Math.min(
+    ESCALA_MAX,
+    Math.max(ESCALA_MIN, Math.round(valor * 1000) / 1000),
+  );
 }
 
 export const useAccessibilityStore = create<AccessibilityState>()(

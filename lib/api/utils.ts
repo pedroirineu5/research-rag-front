@@ -32,13 +32,8 @@ const withRetry = async function <T>(
     } catch (error: any) {
       lastError = error;
 
-      // Não fazer retry para erros 4xx (exceto 408, 429)
-      if (
-        error.status >= 400 &&
-        error.status < 500 &&
-        error.status !== 408 &&
-        error.status !== 429
-      ) {
+      // Não fazer retry para erros 4xx (exceto 408)
+      if (error.status >= 400 && error.status < 500 && error.status !== 408) {
         throw error;
       }
 

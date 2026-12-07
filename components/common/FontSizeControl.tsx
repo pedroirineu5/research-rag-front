@@ -20,17 +20,19 @@ export default function FontSizeControl() {
 
   return (
     <div
+      aria-label="Tamanho da fonte"
       className="flex items-center gap-1"
       role="group"
-      aria-label="Tamanho da fonte"
-      onClick={(e) => e.stopPropagation()}
     >
       <button
         aria-label="Diminuir fonte"
         className="rounded p-1 text-primary hover:bg-black/5 disabled:opacity-30 dark:text-white/80 dark:hover:bg-white/10"
         disabled={fontScale <= ESCALA_FONTE_MIN}
         type="button"
-        onClick={decreaseFontSize}
+        onClick={(e) => {
+          e.stopPropagation();
+          decreaseFontSize();
+        }}
       >
         <Minus size={14} />
       </button>
@@ -42,7 +44,10 @@ export default function FontSizeControl() {
         className="rounded p-1 text-primary hover:bg-black/5 disabled:opacity-30 dark:text-white/80 dark:hover:bg-white/10"
         disabled={fontScale >= ESCALA_FONTE_MAX}
         type="button"
-        onClick={increaseFontSize}
+        onClick={(e) => {
+          e.stopPropagation();
+          increaseFontSize();
+        }}
       >
         <Plus size={14} />
       </button>

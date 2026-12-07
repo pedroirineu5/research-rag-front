@@ -14,16 +14,12 @@ const emailField = z
 const passwordField = z
   .string()
   .min(8, "A senha deve ter no mínimo 8 caracteres.")
-  .max(128, "Senha muito longa.")
-  .regex(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-    "A senha deve conter pelo menos uma letra minúscula, uma maiúscula e um número.",
-  );
+  .max(128, "Senha muito longa.");
 
 export const userCreationSchema = z.object({
   name: z.string().trim().nullable().optional(),
   email: emailField,
-  password: z.string().min(8, "A senha deve ter no mínimo 8 caracteres."),
+  password: passwordField,
 });
 
 export const userUpdateSchema = z.object({
@@ -35,16 +31,15 @@ export const loginSchema = z.object({
   email: emailField,
   password: z
     .string()
-    .min(6, "A senha deve ter pelo menos 6 caracteres.")
+    .min(1, "Informe sua senha.")
     .max(128, "Senha muito longa."),
 });
 
 export const registerSchema = z
   .object({
-    name: nameField.min(2, "O nome é obrigatório."),
     email: emailField,
     password: passwordField,
-    confirmPassword: z.string(),
+    confirmPassword: z.string().min(1, "Confirme sua senha."),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "As senhas não coincidem.",

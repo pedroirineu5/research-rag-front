@@ -7,29 +7,24 @@ import { useRouter } from "next/navigation";
 import {
   Button,
   Card,
-  CardHeader,
   CardBody,
   CardFooter,
+  CardHeader,
   Link,
 } from "@heroui/react";
-import {
-  Mail,
-  AlertTriangle,
-  LockKeyhole,
-  Eye,
-  EyeOff,
-  User,
-} from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 
+import { BrandLoader } from "@/components/atoms/brand-loader";
 import { Input } from "@/components/atoms/input";
+import SrdAttribution from "@/components/common/SrdAttribution";
 import { ThemeSwitcher } from "@/components/common/ThemeSwitcher";
 import { Logo } from "@/components/icons";
 import { siteConfig } from "@/config/site";
+import { useGuestRoute } from "@/hooks/useAuthGuard";
 import { registerSchema } from "@/lib/validators";
 import { useAuthStore } from "@/stores/authStore";
 
-interface FormData {
-  name: string;
+interface RegisterFormData {
   email: string;
   password: string;
   confirmPassword: string;
@@ -37,7 +32,8 @@ interface FormData {
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { register: registerUser, isLoading } = useAuthStore();
+  const { redirectToSystem, isInitializing } = useGuestRoute();
+  const { register: registerUser, login, isLoading } = useAuthStore();
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -46,28 +42,46 @@ export default function RegisterPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({
+  } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
   });
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = async (data: RegisterFormData) => {
     setError("");
 
     const result = await registerUser({
-      name: data.name,
       email: data.email,
       password: data.password,
     });
 
-    if (result.success) {
-      router.push("/auth/login");
-    } else {
+    if (!result.success) {
       setError(result.message);
+
+      return;
+    }
+
+    const loginResult = await login({
+      email: data.email,
+      password: data.password,
+    });
+
+    if (loginResult.success) {
+      redirectToSystem();
+    } else {
+      router.push("/auth/login");
     }
   };
 
+  if (isInitializing) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center bg-background">
+        <BrandLoader size={120} />
+      </main>
+    );
+  }
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-auth-gradient p-6 transition-colors duration-300 dark:bg-auth-gradient-dark">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-auth-gradient p-6 transition-colors duration-300 dark:bg-auth-gradient-dark">
       <div className="absolute right-8 top-6">
         <ThemeSwitcher />
       </div>
@@ -82,27 +96,13 @@ export default function RegisterPage() {
               Crie sua conta
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
-              Cadastre-se no {siteConfig.name}
+              Cadastre-se no {siteConfig.name} para iniciar suas conversas
             </p>
           </div>
         </CardHeader>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <CardBody className="space-y-4 pt-4">
-            <Input
-              {...register("name")}
-              autoComplete="name"
-              conteudoInicio={
-                <User className="pointer-events-none shrink-0 text-gray-400" />
-              }
-              disabled={isSubmitting}
-              isInvalido={!!errors.name}
-              label="Nome completo"
-              mensagemErro={errors.name?.message}
-              placeholder="Seu nome"
-              variante="underlined"
-            />
-
             <Input
               {...register("email")}
               autoComplete="email"
@@ -126,7 +126,7 @@ export default function RegisterPage() {
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   className="rounded-full text-gray-400 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   type="button"
-                  onClick={() => setShowPassword((p) => !p)}
+                  onClick={() => setShowPassword((prev) => !prev)}
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5" />
@@ -142,7 +142,7 @@ export default function RegisterPage() {
               isInvalido={!!errors.password}
               label="Senha"
               mensagemErro={errors.password?.message}
-              placeholder="Mínimo 8 caracteres"
+              placeholder="Mínimo de 8 caracteres"
               type={showPassword ? "text" : "password"}
               variante="underlined"
             />
@@ -155,7 +155,7 @@ export default function RegisterPage() {
                   aria-label={showConfirm ? "Ocultar senha" : "Mostrar senha"}
                   className="rounded-full text-gray-400 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   type="button"
-                  onClick={() => setShowConfirm((p) => !p)}
+                  onClick={() => setShowConfirm((prev) => !prev)}
                 >
                   {showConfirm ? (
                     <EyeOff className="h-5 w-5" />
@@ -204,12 +204,16 @@ export default function RegisterPage() {
                 className="font-semibold text-primary hover:underline"
                 href="/auth/login"
               >
-                Entre no sistema
+                Entrar
               </Link>
             </p>
           </CardFooter>
         </form>
       </Card>
+
+      <footer className="max-w-lg px-2 text-center">
+        <SrdAttribution />
+      </footer>
     </main>
   );
 }

@@ -27,8 +27,8 @@ export interface ApiError {
 }
 
 const createApiClient = (): AxiosInstance => {
-  const baseURL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-  const timeout = parseInt(process.env.NEXT_PUBLIC_API_TIMEOUT || "10000", 10);
+  const baseURL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8002";
+  const timeout = parseInt(process.env.NEXT_PUBLIC_API_TIMEOUT || "65000", 10);
 
   return axios.create({
     baseURL,
@@ -108,10 +108,16 @@ apiClient.interceptors.response.use(
       _retry?: boolean;
     };
 
+    const isPublicAuthRequest =
+      originalRequest?.url?.includes("/accounts/login") ||
+      originalRequest?.url?.includes("/accounts/register") ||
+      originalRequest?.url?.includes("/accounts/refresh");
+
     if (
       error.response?.status === 401 &&
       originalRequest &&
-      !originalRequest._retry
+      !originalRequest._retry &&
+      !isPublicAuthRequest
     ) {
       originalRequest._retry = true;
 
