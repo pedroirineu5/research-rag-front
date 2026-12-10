@@ -18,39 +18,39 @@ export function CitationList({ citations }: CitationListProps) {
 
   const countLabel =
     citations.length === 1
-      ? "1 trecho consultado no livro"
-      : `${citations.length} trechos consultados no livro`;
+      ? "1 trecho consultado no grimório"
+      : `${citations.length} trechos consultados no grimório`;
 
   return (
-    <div className="mt-3 border-t border-divider pt-2.5">
+    <div className="mt-4 border-t border-divider/60 pt-3">
       <button
         aria-expanded={isOpen}
-        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+        className="group inline-flex items-center gap-2 rounded-full border border-secondary/30 bg-secondary/10 px-3 py-1 text-xs font-medium text-primary transition-all hover:border-secondary/60 hover:bg-secondary/15 dark:text-secondary"
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
       >
         <BookOpen className="h-3.5 w-3.5 shrink-0" />
         <span>{countLabel}</span>
         {isOpen ? (
-          <ChevronUp className="h-3.5 w-3.5 shrink-0" />
+          <ChevronUp className="h-3.5 w-3.5 shrink-0 transition-transform" />
         ) : (
-          <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+          <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform" />
         )}
       </button>
 
       {isOpen && (
-        <div className="mt-2.5 space-y-2">
+        <div className="mt-3 space-y-2.5">
           {citations.map((source, index) => (
             <div
               key={`${source.file_id}-${index}`}
-              className="rounded-xl border border-divider bg-background/80 p-3 text-xs"
+              className="rounded-xl border border-divider/60 border-l-2 border-l-secondary bg-surface/65 p-3.5 text-xs transition-colors hover:border-secondary/40"
             >
-              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                  <FileText className="h-3.5 w-3.5 shrink-0 text-primary" />
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-text-primary">
+                  <FileText className="h-3.5 w-3.5 shrink-0 text-secondary" />
                   {source.book}
                 </span>
-                <span className="rounded-md bg-default-100 px-2 py-0.5 font-mono text-[11px] text-text-secondary">
+                <span className="rounded-md border border-divider/60 bg-card px-2 py-0.5 font-mono text-[10px] text-text-secondary">
                   {source.filename}
                 </span>
               </div>

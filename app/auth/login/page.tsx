@@ -3,20 +3,19 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Link } from "@heroui/react";
 import {
-  Button,
-  Card,
-  CardBody,
-  CardFooter,
-  CardHeader,
-  Link,
-} from "@heroui/react";
-import { AlertTriangle, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+  AlertTriangle,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+} from "lucide-react";
 
+import { AuthSplitShell } from "@/components/auth/AuthSplitShell";
 import { BrandLoader } from "@/components/atoms/brand-loader";
 import { Input } from "@/components/atoms/input";
-import SrdAttribution from "@/components/common/SrdAttribution";
-import { ThemeSwitcher } from "@/components/common/ThemeSwitcher";
 import { Logo } from "@/components/icons";
 import { siteConfig } from "@/config/site";
 import { useGuestRoute } from "@/hooks/useAuthGuard";
@@ -64,117 +63,121 @@ export default function LoginPage() {
 
   if (isInitializing) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-background">
-        <BrandLoader size={120} />
+      <main className="flex min-h-dvh flex-col items-center justify-center bg-background">
+        <BrandLoader size={108} />
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-auth-gradient p-6 transition-colors duration-300 dark:bg-auth-gradient-dark">
-      <div className="absolute right-8 top-6">
-        <ThemeSwitcher />
-      </div>
+    <AuthSplitShell
+      headline="O oráculo de regras para a sua mesa de RPG."
+      subtitle="Consulte mecânicas, magias e equipamentos do Dungeons & Dragons SRD 5.2.1 com citações diretas do livro e zero improvisação."
+    >
+      <div className="arcane-glow relative overflow-hidden rounded-3xl border border-divider/70 bg-card/95 p-7 backdrop-blur-xl sm:p-9">
+        {/* Linha ornamental superior */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-1 bg-button-gradient"
+        />
 
-      <Card className="w-full max-w-md bg-card p-6 shadow-md sm:p-8">
-        <CardHeader className="flex flex-col items-center justify-center gap-3 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <Logo size={34} />
+        {/* Cabeçalho do Card */}
+        <div className="mb-7 space-y-3 text-center">
+          <div className="mx-auto flex h-13 w-13 items-center justify-center rounded-2xl border border-secondary/35 bg-primary/10 text-primary dark:bg-secondary/15 dark:text-secondary">
+            <Logo size={30} />
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-primary dark:text-white">
-              {siteConfig.name}
-            </h1>
-            <p className="mt-1 text-sm text-text-secondary">
-              Entre para consultar regras e criar personagens no SRD 5.2.1
+          <div className="space-y-1">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-text-primary">
+              Bem-vindo ao {siteConfig.name}
+            </h2>
+            <p className="text-sm text-text-secondary">
+              Entre com sua conta para abrir o grimório de consultas
             </p>
           </div>
-        </CardHeader>
+        </div>
 
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <CardBody className="space-y-4 pt-4">
-            <Input
-              {...register("email")}
-              autoComplete="email"
-              conteudoInicio={
-                <Mail className="pointer-events-none shrink-0 text-gray-400" />
-              }
-              disabled={isSubmitting}
-              isInvalido={!!errors.email}
-              label="E-mail"
-              mensagemErro={errors.email?.message}
-              placeholder="seu.email@exemplo.com"
-              type="email"
-              variante="underlined"
-            />
+        <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
+          <Input
+            {...register("email")}
+            autoComplete="email"
+            conteudoInicio={
+              <Mail className="pointer-events-none h-4 w-4 shrink-0 text-text-muted" />
+            }
+            disabled={isSubmitting}
+            isInvalido={!!errors.email}
+            label="E-mail"
+            mensagemErro={errors.email?.message}
+            placeholder="seu.email@exemplo.com"
+            type="email"
+            variante="bordered"
+          />
 
-            <Input
-              {...register("password")}
-              autoComplete="current-password"
-              conteudoFim={
-                <button
-                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                  className="rounded-full text-gray-400 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
-                </button>
-              }
-              conteudoInicio={
-                <LockKeyhole className="pointer-events-none shrink-0 text-gray-400" />
-              }
-              disabled={isSubmitting}
-              isInvalido={!!errors.password}
-              label="Senha"
-              mensagemErro={errors.password?.message}
-              placeholder="Digite sua senha..."
-              type={showPassword ? "text" : "password"}
-              variante="underlined"
-            />
-
-            {loginError && (
-              <div
-                className="flex items-center gap-3 rounded-md border border-red-400/50 bg-red-100/70 px-4 py-2 text-sm text-red-800 dark:border-red-700/60 dark:bg-red-900/40 dark:text-red-300"
-                role="alert"
+          <Input
+            {...register("password")}
+            autoComplete="current-password"
+            conteudoFim={
+              <button
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                className="rounded-full p-0.5 text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
               >
-                <AlertTriangle className="h-5 w-5 shrink-0" />
-                <p className="font-medium">{loginError}</p>
-              </div>
-            )}
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            }
+            conteudoInicio={
+              <LockKeyhole className="pointer-events-none h-4 w-4 shrink-0 text-text-muted" />
+            }
+            disabled={isSubmitting}
+            isInvalido={!!errors.password}
+            label="Senha"
+            mensagemErro={errors.password?.message}
+            placeholder="Digite sua senha"
+            type={showPassword ? "text" : "password"}
+            variante="bordered"
+          />
 
-            <Button
-              fullWidth
-              className="bg-primary font-bold text-white hover:bg-primary/90"
-              disabled={isSubmitting}
-              isLoading={isSubmitting}
-              type="submit"
+          {loginError && (
+            <div
+              className="flex items-start gap-2.5 rounded-xl border border-danger/35 bg-danger/10 px-3.5 py-2.5 text-xs text-danger"
+              role="alert"
             >
-              {isSubmitting ? "Acessando..." : "Entrar"}
-            </Button>
-          </CardBody>
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p className="font-medium leading-relaxed">{loginError}</p>
+            </div>
+          )}
 
-          <CardFooter className="flex justify-center pt-4">
-            <p className="text-center text-sm text-text-secondary">
-              Não possui uma conta?{" "}
-              <Link
-                className="font-semibold text-primary hover:underline"
-                href="/auth/registro"
-              >
-                Cadastre-se
-              </Link>
-            </p>
-          </CardFooter>
+          <Button
+            fullWidth
+            className="h-11 bg-button-gradient font-semibold text-white shadow-md transition-transform hover:opacity-95 active:scale-[0.99]"
+            disabled={isSubmitting}
+            endContent={
+              !isSubmitting ? <ArrowRight className="h-4 w-4" /> : undefined
+            }
+            isLoading={isSubmitting}
+            radius="lg"
+            type="submit"
+          >
+            {isSubmitting ? "Acessando grimório..." : "Entrar"}
+          </Button>
         </form>
-      </Card>
 
-      <footer className="max-w-lg px-2 text-center">
-        <SrdAttribution />
-      </footer>
-    </main>
+        <div className="mt-6 border-t border-divider/60 pt-5 text-center">
+          <p className="text-sm text-text-secondary">
+            Ainda não possui conta?{" "}
+            <Link
+              className="font-semibold text-primary hover:underline dark:text-secondary"
+              href="/auth/registro"
+            >
+              Criar conta gratuita
+            </Link>
+          </p>
+        </div>
+      </div>
+    </AuthSplitShell>
   );
 }

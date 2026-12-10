@@ -1,10 +1,11 @@
-import { colors, heroui } from "@heroui/theme";
+import { heroui } from "@heroui/theme";
 
 /** @type {import('tailwindcss').Config} */
 const config = {
   content: [
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./features/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/lib/**/*.{js,ts,jsx,tsx,mdx}",
     "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}",
   ],
@@ -25,6 +26,7 @@ const config = {
         information: "var(--information)",
 
         background: "var(--background)",
+        surface: "var(--surface)",
         card: "var(--card)",
         cardSolid: "var(--card-solid)",
         neutral: "var(--neutral)",
@@ -46,8 +48,9 @@ const config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        mono: ["var(--font-mono)"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "monospace"],
       },
       keyframes: {
         shimmer: {
@@ -55,7 +58,7 @@ const config = {
           "50%": { backgroundPosition: "100% 0" },
         },
         ripple: {
-          "0%":   { transform: "scale(0)", opacity: "0.5" },
+          "0%": { transform: "scale(0)", opacity: "0.5" },
           "100%": { transform: "scale(1)", opacity: "0" },
         },
       },
@@ -65,21 +68,21 @@ const config = {
       },
       backgroundImage: {
         "auth-gradient":
-          "linear-gradient(to bottom right, rgba(176,205,255,0.68), rgba(242,246,252,0.68), rgba(242,246,252,0.68), rgba(176,205,255,0.68))",
+          "radial-gradient(ellipse 80% 60% at 15% 15%, rgba(182,128,42,0.16), transparent 60%), radial-gradient(ellipse 70% 55% at 85% 85%, rgba(158,42,59,0.14), transparent 58%), linear-gradient(160deg, #f7f3eb 0%, #efe7d9 100%)",
         "auth-gradient-dark":
-          "linear-gradient(to bottom right, rgba(2,9,45,0.88), rgba(28,41,112,0.68), rgba(25,40,121,0.68), rgba(10,15,42,0.98))",
+          "radial-gradient(ellipse 75% 55% at 18% 15%, rgba(217,72,91,0.18), transparent 58%), radial-gradient(ellipse 65% 50% at 85% 88%, rgba(226,179,94,0.14), transparent 55%), linear-gradient(160deg, #0d0b11 0%, #14101d 100%)",
         "primary-gradient":
-          "linear-gradient(90deg, var(--Primary-color, #07449B) 0%, #06204B 100%)",
+          "linear-gradient(135deg, #9e2a3b 0%, #c04848 55%, #b6802a 100%)",
         "warning-gradient":
-          "linear-gradient(133deg, var(--Alert, #F4C542) -16.18%, var(--Secundary-color, #FC9902) 98.53%);",
+          "linear-gradient(133deg, #e5b34b -16.18%, #b6802a 98.53%)",
         "danger-gradient":
-          "linear-gradient(133deg, #FF6A6E -16.18%, #B71115 98.53%);",
+          "linear-gradient(133deg, #e54857 -16.18%, #9e2a3b 98.53%)",
         "background-gradient":
-          "linear-gradient(90deg, #02092D 0%, #08124A 50%, #02071F 100%)",
+          "radial-gradient(ellipse 75% 55% at 15% 10%, rgba(217,72,91,0.09), transparent 60%), radial-gradient(ellipse 65% 50% at 88% 90%, rgba(226,179,94,0.08), transparent 58%), #0d0b11",
         "button-gradient":
-          "linear-gradient(90deg, #155dfc 0%, #00b8db 100%);",
+          "linear-gradient(135deg, #b83245 0%, #d9485b 52%, #cf953d 100%)",
         "button-shadow-gradient":
-          "0 10px 15px -3px rgba(43, 127, 255, 0.30), 0 4px 6px -4px rgba(43, 127, 255, 0.30);",
+          "0 10px 24px -6px rgba(217, 72, 91, 0.35), 0 4px 10px -4px rgba(226, 179, 94, 0.25)",
       },
     },
   },

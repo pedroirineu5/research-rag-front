@@ -24,16 +24,16 @@ import {
   DropdownTrigger,
   DropdownMenu,
   DropdownItem,
-  Switch,
 } from "@heroui/react";
 import {
   ChevronDown,
   ChevronUp,
-  Menu,
   LogOut,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings2,
   Sun,
-  Moon,
   X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -80,20 +80,27 @@ export default function NavbarLateral({
   const router = useRouter();
   const { user } = useAuth();
   const { logout } = useAuthActions();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
 
   const [isExpanded, setIsExpanded] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const alturaViewport = useViewportHeight();
   const navRef = useRef<HTMLElement>(null);
   const navScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const displayName =
     user?.name ||
     `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim() ||
     user?.email ||
-    "Usuário";
+    "Aventureiro";
+
+  const isDark = mounted ? resolvedTheme === "dark" : true;
 
   useEffect(() => {
     if (!isExpanded) return;
@@ -125,9 +132,14 @@ export default function NavbarLateral({
   };
 
   const alturaClasses = {
-    normal: { outerPad: "py-6", gap: "gap-4", navPad: "py-4", divMy: "my-4" },
+    normal: { outerPad: "py-5", gap: "gap-4", navPad: "py-3", divMy: "my-3" },
     media: { outerPad: "py-4", gap: "gap-3", navPad: "py-2", divMy: "my-2" },
-    pequena: { outerPad: "py-2", gap: "gap-2", navPad: "py-1", divMy: "my-1" },
+    pequena: {
+      outerPad: "py-2",
+      gap: "gap-2",
+      navPad: "py-1",
+      divMy: "my-1.5",
+    },
   } as const;
 
   const alt = alturaClasses[alturaViewport];
@@ -152,19 +164,15 @@ export default function NavbarLateral({
 
   return (
     <>
-      {/* Desktop sidebar */}
+      {/* Desktop sidebar — estilo lombada de grimório */}
       <nav
         ref={navRef}
-        className="fixed left-0 top-0 z-50 hidden h-screen flex-row items-center rounded-br-2xl rounded-tr-2xl shadow-[3px_0px_6px_-2px_rgba(0,_0,_0,_0.35)] lg:flex"
-        style={{
-          background:
-            "linear-gradient(to bottom, var(--primary), var(--blue-800))",
-        }}
+        className="fixed left-0 top-0 z-50 hidden h-dvh flex-row items-center border-r border-[#e2b35e]/15 bg-[#161119] text-[#f3ede2] shadow-[4px_0_24px_-8px_rgba(0,0,0,0.45)] lg:flex"
       >
         <div
           className={clsx(
             "z-50 flex h-full flex-col transition-all duration-300",
-            isExpanded ? "w-60 items-start px-4" : "w-20 items-center px-4",
+            isExpanded ? "w-60 items-start px-3.5" : "w-20 items-center px-3",
             alt.outerPad,
             alt.gap,
           )}
@@ -172,29 +180,34 @@ export default function NavbarLateral({
           {/* Header fixo: logo + toggle */}
           <div
             className={clsx(
-              "flex shrink-0 gap-2",
+              "flex shrink-0 gap-2.5",
               isExpanded
-                ? "w-full flex-row items-center"
+                ? "w-full flex-row items-center justify-between"
                 : "flex-col items-center",
             )}
           >
-            <div className={isExpanded ? "min-w-0 flex-1" : ""}>
-              <NextLink
-                className="flex items-center gap-2 text-white"
-                href="/sistema/chat"
-                onClick={() => setIsExpanded(false)}
-              >
-                <Logo className="shrink-0 text-white" size={32} />
-                {isExpanded && (
-                  <span className="truncate font-bold text-white">
+            <NextLink
+              className="group flex min-w-0 items-center gap-2.5"
+              href="/sistema/chat"
+              onClick={() => setIsExpanded(false)}
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e2b35e]/30 bg-gradient-to-br from-[#d9485b]/25 to-[#e2b35e]/15 text-[#e2b35e] transition-transform duration-200 group-hover:scale-105">
+                <Logo size={26} />
+              </div>
+              {isExpanded && (
+                <div className="min-w-0">
+                  <span className="block truncate font-display text-base font-bold tracking-tight text-[#f3ede2]">
                     {siteConfig.name}
                   </span>
-                )}
-              </NextLink>
-            </div>
+                  <span className="block truncate text-[10px] font-medium uppercase tracking-[0.16em] text-[#e2b35e]/75">
+                    SRD 5.2.1
+                  </span>
+                </div>
+              )}
+            </NextLink>
 
             <Tooltip
-              content={isExpanded ? "Fechar Menu" : "Abrir Menu"}
+              content={isExpanded ? "Recolher menu" : "Expandir menu"}
               placement="right"
             >
               <button
@@ -204,36 +217,38 @@ export default function NavbarLateral({
                     ? "Fechar menu de navegação"
                     : "Abrir menu de navegação"
                 }
-                className="shrink-0 rounded-lg p-2 text-white hover:bg-white/10"
+                className="shrink-0 rounded-xl p-2 text-[#a89f94] transition-colors hover:bg-white/8 hover:text-[#f3ede2]"
                 type="button"
                 onClick={toggleMenu}
               >
                 {isExpanded ? (
-                  <X aria-hidden="true" size={28} />
+                  <PanelLeftClose aria-hidden="true" size={18} />
                 ) : (
-                  <Menu aria-hidden="true" size={28} />
+                  <PanelLeftOpen aria-hidden="true" size={18} />
                 )}
               </button>
             </Tooltip>
           </div>
+
+          <Divider className="w-full bg-white/10" />
 
           {/* Nav items */}
           <div className="relative min-h-0 w-full flex-1">
             {canScrollUp && (
               <button
                 aria-label="Rolar para cima"
-                className="absolute inset-x-0 top-0 z-10 flex h-5 items-start justify-center text-white/80 transition-colors hover:text-white"
+                className="absolute inset-x-0 top-0 z-10 flex h-5 items-start justify-center text-[#f3ede2]/70 transition-colors hover:text-[#f3ede2]"
                 type="button"
                 onClick={() => rolarNav(-1)}
               >
-                <ChevronUp size={24} />
+                <ChevronUp size={20} />
               </button>
             )}
 
             <div
               ref={navScrollRef}
               className={clsx(
-                "flex h-full flex-col gap-1 overflow-y-auto",
+                "flex h-full flex-col gap-1.5 overflow-y-auto",
                 "[&::-webkit-scrollbar]:hidden!",
                 alt.navPad,
               )}
@@ -251,42 +266,58 @@ export default function NavbarLateral({
             >
               {navGroups.map((group, groupIndex) => (
                 <React.Fragment key={groupIndex}>
-                  {groupIndex > 0 && (
-                    <Divider className="my-2 bg-[#cfcfcf38]" />
-                  )}
+                  {groupIndex > 0 && <Divider className="my-2 bg-white/10" />}
                   {isExpanded && group.label && (
-                    <span className="mb-1 px-2 text-xs font-semibold uppercase tracking-wider text-white/50">
+                    <span className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#a89f94]/70">
                       {group.label}
                     </span>
                   )}
-                  {group.items.map((item) => (
-                    <Tooltip
-                      key={item.href}
-                      content={item.label}
-                      isDisabled={isExpanded}
-                      placement="right"
-                    >
-                      <NextLink
-                        className={clsx(
-                          "flex items-center gap-3 rounded-lg p-2 transition-colors duration-150",
-                          isExpanded ? "w-full" : "justify-center",
-                          pathname === item.href ||
-                            pathname.startsWith(`${item.href}/`)
-                            ? "bg-white text-primary shadow-sm"
-                            : "text-white hover:bg-white/10",
-                        )}
-                        href={item.href}
-                        onClick={() => setIsExpanded(false)}
+                  {group.items.map((item) => {
+                    const isActive =
+                      pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
+
+                    return (
+                      <Tooltip
+                        key={item.href}
+                        content={item.label}
+                        isDisabled={isExpanded}
+                        placement="right"
                       >
-                        {item.icon}
-                        {isExpanded && (
-                          <span className="text-sm font-medium">
-                            {item.label}
+                        <NextLink
+                          className={clsx(
+                            "relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-150",
+                            isExpanded ? "w-full" : "justify-center",
+                            isActive
+                              ? "bg-gradient-to-r from-[#d9485b]/25 to-[#e2b35e]/15 text-[#f3ede2] ring-1 ring-[#e2b35e]/35"
+                              : "text-[#a89f94] hover:bg-white/6 hover:text-[#f3ede2]",
+                          )}
+                          href={item.href}
+                          onClick={() => setIsExpanded(false)}
+                        >
+                          {isActive && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r-full bg-[#e2b35e]"
+                            />
+                          )}
+                          <span
+                            className={clsx(
+                              "shrink-0",
+                              isActive ? "text-[#e2b35e]" : "text-current",
+                            )}
+                          >
+                            {item.icon}
                           </span>
-                        )}
-                      </NextLink>
-                    </Tooltip>
-                  ))}
+                          {isExpanded && (
+                            <span className="truncate text-sm font-medium">
+                              {item.label}
+                            </span>
+                          )}
+                        </NextLink>
+                      </Tooltip>
+                    );
+                  })}
                 </React.Fragment>
               ))}
             </div>
@@ -294,63 +325,76 @@ export default function NavbarLateral({
             {canScrollDown && (
               <button
                 aria-label="Rolar para baixo"
-                className="absolute inset-x-0 bottom-0 z-10 flex h-5 items-end justify-center text-white/80 transition-colors hover:text-white"
+                className="absolute inset-x-0 bottom-0 z-10 flex h-5 items-end justify-center text-[#f3ede2]/70 transition-colors hover:text-[#f3ede2]"
                 type="button"
                 onClick={() => rolarNav(1)}
               >
-                <ChevronDown size={24} />
+                <ChevronDown size={20} />
               </button>
             )}
           </div>
 
-          {/* Rodapé: configurações + usuário */}
-          <div className="w-full shrink-0">
-            <Divider className={clsx("w-full bg-[#cfcfcf38]", alt.divMy)} />
+          {/* Rodapé: tema rápido + configurações + usuário */}
+          <div className="w-full shrink-0 space-y-1.5">
+            <Divider className={clsx("w-full bg-white/10", alt.divMy)} />
+
+            {/* Toggle rápido de tema */}
             <Tooltip
-              content="Configurações"
+              content={
+                isDark
+                  ? "Mudar para Pergaminho (Claro)"
+                  : "Mudar para Obsidiana (Escuro)"
+              }
+              isDisabled={isExpanded}
+              placement="right"
+            >
+              <button
+                aria-label={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
+                className={clsx(
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[#a89f94] transition-colors hover:bg-white/6 hover:text-[#e2b35e]",
+                  isExpanded ? "w-full" : "w-full justify-center",
+                )}
+                type="button"
+                onClick={() => setTheme(isDark ? "light" : "dark")}
+              >
+                {isDark ? <Sun size={20} /> : <Moon size={20} />}
+                {isExpanded && (
+                  <span className="truncate text-sm font-medium">
+                    {isDark ? "Modo Pergaminho" : "Modo Obsidiana"}
+                  </span>
+                )}
+              </button>
+            </Tooltip>
+
+            {/* Configurações de acessibilidade */}
+            <Tooltip
+              content="Acessibilidade & Fonte"
               isDisabled={isExpanded}
               placement="right"
             >
               <div>
                 <Dropdown placement="right-end">
                   <DropdownTrigger>
-                    <div className="flex cursor-pointer items-center gap-3 rounded-lg p-2 text-white hover:bg-white/10">
-                      <Settings2 />
+                    <button
+                      className={clsx(
+                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[#a89f94] transition-colors hover:bg-white/6 hover:text-[#f3ede2]",
+                        isExpanded ? "w-full" : "w-full justify-center",
+                      )}
+                      type="button"
+                    >
+                      <Settings2 size={20} />
                       {isExpanded && (
-                        <span className="text-sm font-medium">
-                          Configurações
+                        <span className="truncate text-sm font-medium">
+                          Acessibilidade
                         </span>
                       )}
-                    </div>
+                    </button>
                   </DropdownTrigger>
                   <DropdownMenu
-                    aria-label="Configurações"
+                    aria-label="Acessibilidade"
                     closeOnSelect={false}
                     variant="flat"
                   >
-                    <DropdownItem
-                      key="theme"
-                      endContent={
-                        <Switch
-                          classNames={{
-                            wrapper:
-                              "group-data-[selected=true]:bg-primary bg-white",
-                            thumb:
-                              "bg-primary text-white group-data-[selected=true]:bg-white group-data-[selected=true]:text-primary",
-                            startContent: "text-white",
-                            endContent: "text-primary",
-                          }}
-                          endContent={<Moon className="h-3 w-3" />}
-                          isSelected={theme === "light"}
-                          size="sm"
-                          startContent={<Sun className="h-3 w-3" />}
-                          onClick={(e) => e.stopPropagation()}
-                          onValueChange={(v) => setTheme(v ? "light" : "dark")}
-                        />
-                      }
-                    >
-                      Tema claro
-                    </DropdownItem>
                     <DropdownItem
                       key="font-size"
                       endContent={<FontSizeControl />}
@@ -361,40 +405,54 @@ export default function NavbarLateral({
                 </Dropdown>
               </div>
             </Tooltip>
-            <Divider className={clsx("w-full bg-[#cfcfcf38]", alt.divMy)} />
-            <div className="flex min-w-0 items-center gap-4">
-              <Dropdown placement="bottom-start">
+
+            <Divider className={clsx("w-full bg-white/10", alt.divMy)} />
+
+            <div
+              className={clsx(
+                "flex min-w-0 items-center",
+                isExpanded ? "justify-start px-1" : "justify-center",
+              )}
+            >
+              <Dropdown placement="right-end">
                 <DropdownTrigger>
                   <User
                     as="button"
                     avatarProps={{
                       isBordered: true,
+                      color: "secondary",
+                      size: "sm",
                       src: user?.avatar ?? "",
                     }}
                     classNames={{
-                      base: "min-w-0 transition-transform",
-                      name: "max-w-[140px] truncate text-left",
-                      description: "max-w-[140px] truncate text-left",
+                      base: "min-w-0 cursor-pointer transition-transform hover:opacity-90",
+                      name: "max-w-[140px] truncate text-left text-xs font-semibold text-[#f3ede2]",
+                      description:
+                        "max-w-[140px] truncate text-left text-[11px] text-[#a89f94]",
                     }}
                     name={isExpanded ? displayName : ""}
                     {...(isExpanded ? { description: user?.email ?? "" } : {})}
                   />
                 </DropdownTrigger>
-                <DropdownMenu aria-label="User Actions" variant="flat">
-                  <DropdownItem key="profile" className="h-14 gap-2">
-                    <p className="font-bold">Conectado como</p>
-                    <p className="font-bold">{displayName}</p>
+                <DropdownMenu aria-label="Ações do usuário" variant="flat">
+                  <DropdownItem key="profile" isReadOnly className="h-14 gap-1">
+                    <p className="text-xs text-text-secondary">
+                      Conectado como
+                    </p>
+                    <p className="font-semibold text-foreground">
+                      {displayName}
+                    </p>
                   </DropdownItem>
                   <DropdownItem
                     key="logout"
                     color="danger"
-                    startContent={<LogOut size={18} />}
+                    startContent={<LogOut size={16} />}
                     onPress={async () => {
                       await logout();
                       router.push("/auth/login");
                     }}
                   >
-                    Sair
+                    Sair da conta
                   </DropdownItem>
                 </DropdownMenu>
               </Dropdown>
@@ -419,7 +477,10 @@ export default function NavbarLateral({
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <div aria-hidden="true" className="fixed inset-0 bg-black/40" />
+            <div
+              aria-hidden="true"
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            />
           </TransitionChild>
 
           <TransitionChild
@@ -434,87 +495,114 @@ export default function NavbarLateral({
             <DialogPanel
               aria-label="Menu de navegação"
               as="nav"
-              className="fixed left-0 top-0 flex h-screen w-64 flex-col overflow-y-auto bg-linear-to-b from-primary/80 to-primary px-4 py-6"
+              className="fixed left-0 top-0 flex h-dvh w-72 flex-col justify-between overflow-y-auto border-r border-[#e2b35e]/20 bg-[#161119] px-5 py-6 text-[#f3ede2] shadow-2xl"
             >
-              <button
-                aria-label="Fechar menu de navegação"
-                className="mb-4 self-end rounded-lg p-1 text-white hover:bg-white/10"
-                type="button"
-                onClick={() => setIsNavOpen(false)}
-              >
-                <X aria-hidden="true" size={24} />
-              </button>
-
-              <div className="flex flex-col gap-6">
-                <div className="mb-4 flex w-full items-center justify-center gap-2 text-white">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
                   <NextLink
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2.5"
                     href="/sistema/chat"
                     onClick={() => setIsNavOpen(false)}
                   >
-                    <Logo size={36} />
-                    <span className="text-lg font-bold">{siteConfig.name}</span>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e2b35e]/30 bg-gradient-to-br from-[#d9485b]/25 to-[#e2b35e]/15 text-[#e2b35e]">
+                      <Logo size={26} />
+                    </div>
+                    <div>
+                      <span className="block font-display text-lg font-bold text-[#f3ede2]">
+                        {siteConfig.name}
+                      </span>
+                      <span className="block text-[10px] uppercase tracking-[0.16em] text-[#e2b35e]/75">
+                        SRD 5.2.1
+                      </span>
+                    </div>
                   </NextLink>
+
+                  <button
+                    aria-label="Fechar menu de navegação"
+                    className="rounded-xl p-1.5 text-[#a89f94] hover:bg-white/8 hover:text-[#f3ede2]"
+                    type="button"
+                    onClick={() => setIsNavOpen(false)}
+                  >
+                    <X aria-hidden="true" size={20} />
+                  </button>
                 </div>
 
-                <div className="flex flex-col gap-4">
+                <Divider className="bg-white/10" />
+
+                <div className="flex flex-col gap-2">
                   {navGroups
                     .flatMap((g) => g.items)
-                    .map((item) => (
-                      <NextLink
-                        key={item.href}
-                        className={clsx(
-                          "flex items-center gap-3 rounded p-2 text-lg font-medium text-white hover:bg-white/10",
-                          pathname === item.href && "bg-white/20",
-                        )}
-                        href={item.href}
-                        onClick={() => setIsNavOpen(false)}
-                      >
-                        {item.icon}
-                        <span>{item.label}</span>
-                      </NextLink>
-                    ))}
+                    .map((item) => {
+                      const isActive =
+                        pathname === item.href ||
+                        pathname.startsWith(`${item.href}/`);
+
+                      return (
+                        <NextLink
+                          key={item.href}
+                          className={clsx(
+                            "flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors",
+                            isActive
+                              ? "bg-gradient-to-r from-[#d9485b]/25 to-[#e2b35e]/15 text-[#f3ede2] ring-1 ring-[#e2b35e]/35"
+                              : "text-[#a89f94] hover:bg-white/6 hover:text-[#f3ede2]",
+                          )}
+                          href={item.href}
+                          onClick={() => setIsNavOpen(false)}
+                        >
+                          <span className={isActive ? "text-[#e2b35e]" : ""}>
+                            {item.icon}
+                          </span>
+                          <span>{item.label}</span>
+                        </NextLink>
+                      );
+                    })}
                 </div>
+              </div>
 
-                <Divider className="bg-white" />
+              <div className="space-y-4 pt-6">
+                <button
+                  className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-[#f3ede2] transition-colors hover:border-[#e2b35e]/35"
+                  type="button"
+                  onClick={() => setTheme(isDark ? "light" : "dark")}
+                >
+                  {isDark ? (
+                    <Sun className="text-[#e2b35e]" size={18} />
+                  ) : (
+                    <Moon className="text-[#e2b35e]" size={18} />
+                  )}
+                  <span>{isDark ? "Modo Pergaminho" : "Modo Obsidiana"}</span>
+                </button>
 
-                <div className="flex min-w-0 items-center gap-4">
-                  <Dropdown placement="bottom-start">
-                    <DropdownTrigger>
-                      <User
-                        as="button"
-                        avatarProps={{
-                          isBordered: true,
-                          src: user?.avatar ?? "",
-                        }}
-                        classNames={{
-                          base: "min-w-0 transition-transform",
-                          name: "max-w-[140px] truncate text-left text-white",
-                          description:
-                            "max-w-[140px] truncate text-left text-white/80",
-                        }}
-                        description={user?.email ?? ""}
-                        name={displayName}
-                      />
-                    </DropdownTrigger>
-                    <DropdownMenu aria-label="User Actions" variant="flat">
-                      <DropdownItem key="profile" className="h-14 gap-2">
-                        <p className="font-bold">Conectado como</p>
-                        <p className="font-bold">{displayName}</p>
-                      </DropdownItem>
-                      <DropdownItem
-                        key="logout"
-                        color="danger"
-                        startContent={<LogOut size={18} />}
-                        onPress={async () => {
-                          await logout();
-                          router.push("/auth/login");
-                        }}
-                      >
-                        Sair
-                      </DropdownItem>
-                    </DropdownMenu>
-                  </Dropdown>
+                <Divider className="bg-white/10" />
+
+                <div className="flex items-center justify-between gap-2">
+                  <User
+                    avatarProps={{
+                      isBordered: true,
+                      color: "secondary",
+                      size: "sm",
+                      src: user?.avatar ?? "",
+                    }}
+                    classNames={{
+                      base: "min-w-0",
+                      name: "max-w-[140px] truncate text-left text-xs font-semibold text-[#f3ede2]",
+                      description:
+                        "max-w-[140px] truncate text-left text-[11px] text-[#a89f94]",
+                    }}
+                    description={user?.email ?? ""}
+                    name={displayName}
+                  />
+                  <button
+                    aria-label="Sair da conta"
+                    className="rounded-xl p-2 text-[#e54857] hover:bg-[#e54857]/15"
+                    type="button"
+                    onClick={async () => {
+                      await logout();
+                      router.push("/auth/login");
+                    }}
+                  >
+                    <LogOut size={18} />
+                  </button>
                 </div>
               </div>
             </DialogPanel>

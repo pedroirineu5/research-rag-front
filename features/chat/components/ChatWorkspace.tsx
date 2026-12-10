@@ -6,9 +6,10 @@ import type { RpgSystem } from "../types";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { Button, Chip } from "@heroui/react";
+import { Button } from "@heroui/react";
 import {
   AlertTriangle,
+  ArrowUpRight,
   BookOpen,
   Compass,
   Loader2,
@@ -18,6 +19,7 @@ import {
   Search,
   Send,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Swords,
   Wand2,
@@ -35,6 +37,7 @@ import {
 import { MessageBubble, PendingTurnView } from "./MessageBubble";
 
 import SrdAttribution from "@/components/common/SrdAttribution";
+import { Logo } from "@/components/icons";
 
 const MAX_QUESTION_LENGTH = 2000;
 
@@ -42,21 +45,25 @@ const STARTER_PROMPTS = [
   {
     icon: Swords,
     category: "Combate & Equipamento",
+    accent: "text-primary bg-primary/12 border-primary/25",
     prompt: "What is the Longbow's range, damage, and weapon properties?",
   },
   {
     icon: ShieldAlert,
     category: "Regras de Jogo",
+    accent: "text-secondary bg-secondary/15 border-secondary/30",
     prompt: "How do death saving throws work when a character drops to 0 HP?",
   },
   {
     icon: Wand2,
     category: "Criação de Personagem",
+    accent: "text-primary bg-primary/12 border-primary/25",
     prompt: "Help me create a level 1 Elf Wizard step by step using the SRD.",
   },
   {
     icon: Compass,
     category: "Magias & Concentração",
+    accent: "text-secondary bg-secondary/15 border-secondary/30",
     prompt:
       "How does concentration work when a spellcaster takes damage in combat?",
   },
@@ -122,17 +129,24 @@ export function ChatWorkspace() {
     [conversationsQuery.data],
   );
 
-  // Sincroniza ID da URL caso mude externamente
   useEffect(() => {
     setActiveConversationId(initialId);
   }, [initialId]);
 
-  // Define sistema padrão assim que a lista carregar
   useEffect(() => {
     if (!selectedSystemSlug && systems.length > 0) {
       setSelectedSystemSlug(systems[0].slug);
     }
   }, [systems, selectedSystemSlug]);
+
+  // Auto-resize suave do textarea
+  useEffect(() => {
+    const el = textareaRef.current;
+
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 144)}px`;
+  }, [draft]);
 
   const systemMap = useMemo(() => {
     const map = new Map<string, RpgSystem>();
@@ -168,7 +182,6 @@ export function ChatWorkspace() {
   const isBusy =
     createConversationMutation.isPending || sendMessageMutation.isPending;
 
-  // Auto-scroll ao receber novas mensagens ou iniciar envio
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeConversation?.messages.length, pendingQuestion]);
@@ -258,7 +271,6 @@ export function ChatWorkspace() {
     } catch (err) {
       const apiErr = err as Partial<ApiError>;
 
-      // Devolve o rascunho ao campo caso o envio tenha falhado
       setDraft(content);
       setActionError({
         message:
@@ -286,15 +298,22 @@ export function ChatWorkspace() {
   };
 
   const renderSidebarContent = () => (
-    <div className="flex h-full flex-col bg-card">
-      {/* Topo da barra de conversas: seletor de sistema + botão Nova conversa */}
-      <div className="space-y-3 border-b border-divider p-4">
+    <div className="flex h-full flex-col bg-surface/85 backdrop-blur-md">
+      {/* Topo da barra de conversas */}
+      <div className="space-y-3 border-b border-divider/60 p-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">Conversas</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="font-display text-sm font-semibold tracking-tight text-text-primary">
+              Sessões
+            </h2>
+            <span className="rounded-full border border-divider/70 bg-card px-2 py-0.5 font-mono text-[10px] font-medium text-text-secondary">
+              {conversations.length}
+            </span>
+          </div>
           {isMobileListOpen && (
             <button
               aria-label="Fechar lista de conversas"
-              className="rounded-lg p-1 text-text-secondary hover:bg-default-100 md:hidden"
+              className="rounded-lg p-1 text-text-secondary hover:bg-card hover:text-text-primary md:hidden"
               type="button"
               onClick={() => setIsMobileListOpen(false)}
             >
@@ -306,13 +325,13 @@ export function ChatWorkspace() {
         {systems.length > 1 && (
           <div className="space-y-1">
             <label
-              className="text-xs font-medium text-text-secondary"
+              className="text-[11px] font-medium uppercase tracking-wider text-text-muted"
               htmlFor="system-select"
             >
               Sistema da nova conversa
             </label>
             <select
-              className="w-full rounded-xl border border-divider bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-xl border border-divider/70 bg-card px-3 py-2 text-xs text-text-primary focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/25"
               id="system-select"
               value={selectedSystemSlug}
               onChange={(e) => setSelectedSystemSlug(e.target.value)}
@@ -328,9 +347,10 @@ export function ChatWorkspace() {
 
         <Button
           fullWidth
-          className="bg-primary font-semibold text-white hover:bg-primary/90"
+          className="h-9 bg-button-gradient font-semibold text-white shadow-sm transition-transform hover:opacity-95 active:scale-[0.99]"
           isDisabled={isBusy || systems.length === 0}
           isLoading={createConversationMutation.isPending && !pendingQuestion}
+          radius="lg"
           size="sm"
           startContent={
             !(createConversationMutation.isPending && !pendingQuestion) ? (
@@ -344,11 +364,11 @@ export function ChatWorkspace() {
 
         {/* Busca de conversas */}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-secondary" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
           <input
             aria-label="Filtrar conversas"
-            className="w-full rounded-xl border border-divider bg-background py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="Buscar conversa..."
+            className="w-full rounded-xl border border-divider/70 bg-card py-2 pl-8 pr-7 text-xs text-text-primary placeholder:text-text-muted focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20"
+            placeholder="Buscar no histórico..."
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -356,7 +376,7 @@ export function ChatWorkspace() {
           {searchTerm && (
             <button
               aria-label="Limpar busca"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-text-secondary hover:text-foreground"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
               type="button"
               onClick={() => setSearchTerm("")}
             >
@@ -369,15 +389,15 @@ export function ChatWorkspace() {
       {/* Lista de conversas */}
       <div className="flex-1 overflow-y-auto p-2.5">
         {conversationsQuery.isLoading ? (
-          <div className="flex items-center justify-center gap-2 py-8 text-xs text-text-secondary">
-            <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          <div className="flex items-center justify-center gap-2 py-10 text-xs text-text-secondary">
+            <Loader2 className="h-4 w-4 animate-spin text-secondary" />
             <span>Carregando histórico...</span>
           </div>
         ) : filteredConversations.length === 0 ? (
-          <div className="px-3 py-8 text-center text-xs text-text-secondary">
+          <div className="rounded-2xl border border-dashed border-divider/70 bg-card/50 px-4 py-8 text-center text-xs leading-relaxed text-text-secondary">
             {searchTerm
               ? "Nenhuma conversa encontrada para esse filtro."
-              : "Você ainda não iniciou conversas. Envie uma pergunta ao lado para começar!"}
+              : "Seu grimório de conversas está vazio. Envie uma pergunta ao lado para iniciar."}
           </div>
         ) : (
           <ul className="space-y-1">
@@ -389,24 +409,42 @@ export function ChatWorkspace() {
                 <li key={conv.id}>
                   <button
                     className={clsx(
-                      "flex w-full flex-col gap-1 rounded-xl px-3 py-2.5 text-left transition-colors",
+                      "group relative flex w-full flex-col gap-1 rounded-xl px-3 py-2.5 text-left transition-all",
                       isSelected
-                        ? "bg-primary/12 text-primary dark:bg-primary/25 dark:text-white"
-                        : "text-foreground hover:bg-default-100",
+                        ? "bg-card text-text-primary shadow-xs ring-1 ring-secondary/45"
+                        : "text-text-secondary hover:bg-card/70 hover:text-text-primary",
                     )}
                     type="button"
                     onClick={() => selectConversation(conv.id)}
                   >
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-2.5 bottom-2.5 w-0.5 rounded-r-full bg-secondary"
+                      />
+                    )}
                     <div className="flex items-start justify-between gap-2">
-                      <span className="line-clamp-1 text-xs font-semibold">
+                      <span
+                        className={clsx(
+                          "line-clamp-1 text-xs",
+                          isSelected
+                            ? "font-semibold text-text-primary"
+                            : "font-medium",
+                        )}
+                      >
                         {conv.title || "Nova conversa"}
                       </span>
-                      <span className="shrink-0 text-[10px] text-text-secondary">
+                      <span className="shrink-0 font-mono text-[10px] text-text-muted">
                         {formatConversationDate(conv.created_at)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-text-secondary">
-                      <MessageSquare className="h-3 w-3 shrink-0" />
+                    <div className="flex items-center gap-1.5 text-[11px] text-text-muted">
+                      <MessageSquare
+                        className={clsx(
+                          "h-3 w-3 shrink-0",
+                          isSelected ? "text-secondary" : "text-text-muted",
+                        )}
+                      />
                       <span className="truncate">
                         {sys?.name || conv.system_slug}
                       </span>
@@ -428,7 +466,7 @@ export function ChatWorkspace() {
   return (
     <div className="relative flex h-dvh w-full overflow-hidden bg-background">
       {/* Sidebar Desktop de Conversas */}
-      <aside className="hidden h-full w-72 shrink-0 border-r border-divider lg:w-80 md:block">
+      <aside className="hidden h-full w-72 shrink-0 border-r border-divider/60 md:block lg:w-80">
         {renderSidebarContent()}
       </aside>
 
@@ -437,23 +475,29 @@ export function ChatWorkspace() {
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
             aria-hidden="true"
-            className="fixed inset-0 bg-black/40"
+            className="fixed inset-0 bg-black/55 backdrop-blur-xs"
             onClick={() => setIsMobileListOpen(false)}
           />
-          <div className="relative z-10 h-full w-72 max-w-[85vw] shadow-xl">
+          <div className="relative z-10 h-full w-76 max-w-[85vw] border-r border-divider/60 shadow-2xl">
             {renderSidebarContent()}
           </div>
         </div>
       )}
 
       {/* Área Principal do Chat */}
-      <section className="flex min-w-0 flex-1 flex-col">
+      <section className="relative flex min-w-0 flex-1 flex-col">
+        {/* Glow sutil de ambiente na área de leitura */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_55%_50%_at_50%_0%,color-mix(in_srgb,var(--secondary)_10%,transparent),transparent_72%)]"
+        />
+
         {/* Cabeçalho da Conversa */}
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-divider bg-card/80 px-4 py-3 pl-14 backdrop-blur-sm md:pl-6 lg:pl-6">
+        <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-divider/60 bg-card/75 px-4 py-3 pl-14 backdrop-blur-md md:pl-6 lg:pl-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               aria-label="Abrir histórico de conversas"
-              className="inline-flex items-center justify-center rounded-lg border border-divider p-1.5 text-foreground hover:bg-default-100 md:hidden"
+              className="inline-flex items-center justify-center rounded-xl border border-divider/70 bg-surface p-1.5 text-text-primary transition-colors hover:border-secondary/50 md:hidden"
               type="button"
               onClick={() => setIsMobileListOpen(true)}
             >
@@ -461,16 +505,22 @@ export function ChatWorkspace() {
             </button>
 
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-semibold text-foreground sm:text-base">
+              <h1 className="truncate font-display text-sm font-semibold tracking-tight text-text-primary sm:text-base">
                 {activeConversation?.title ||
                   (activeConversationId
                     ? "Nova conversa"
-                    : "Assistente de Regras & Personagens")}
+                    : "Oráculo de Regras & Personagens")}
               </h1>
               {activeSystem ? (
-                <p className="truncate text-xs text-text-secondary">
-                  {activeSystem.name} · Respostas em{" "}
-                  {formatLanguageLabel(activeSystem.response_language)}
+                <p className="flex items-center gap-1.5 truncate text-xs text-text-secondary">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-success"
+                  />
+                  <span className="truncate">
+                    {activeSystem.name} · Respostas em{" "}
+                    {formatLanguageLabel(activeSystem.response_language)}
+                  </span>
                 </p>
               ) : systemsQuery.isLoading ? (
                 <p className="text-xs text-text-secondary">
@@ -486,20 +536,16 @@ export function ChatWorkspace() {
 
           <div className="flex shrink-0 items-center gap-2">
             {activeSystem && (
-              <Chip
-                className="hidden sm:inline-flex"
-                color="primary"
-                size="sm"
-                startContent={<BookOpen className="ml-1 h-3 w-3" />}
-                variant="flat"
-              >
+              <span className="hidden items-center gap-1.5 rounded-full border border-secondary/35 bg-secondary/12 px-3 py-1 font-mono text-[11px] font-medium text-primary dark:text-secondary sm:inline-flex">
+                <BookOpen className="h-3 w-3" />
                 {activeSystem.slug}
-              </Chip>
+              </span>
             )}
             {activeConversationId !== null && (
               <Button
-                className="md:hidden"
+                className="border border-divider/70 bg-surface text-text-primary md:hidden"
                 isDisabled={isBusy}
+                radius="lg"
                 size="sm"
                 variant="flat"
                 onPress={() => selectConversation(null)}
@@ -511,11 +557,11 @@ export function ChatWorkspace() {
         </header>
 
         {/* Thread de Mensagens */}
-        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
-          <div className="mx-auto max-w-3xl space-y-5">
+        <div className="relative z-10 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+          <div className="mx-auto max-w-3xl space-y-6">
             {systemsQuery.isError && (
               <div
-                className="flex items-start gap-3 rounded-xl border border-red-400/50 bg-red-100/70 p-4 text-xs text-red-800 dark:border-red-700/60 dark:bg-red-900/30 dark:text-red-300"
+                className="flex items-start gap-3 rounded-2xl border border-danger/35 bg-danger/10 p-4 text-xs text-danger"
                 role="alert"
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -523,7 +569,7 @@ export function ChatWorkspace() {
                   <p className="font-semibold">
                     Não foi possível carregar os sistemas da API.
                   </p>
-                  <p className="mt-0.5">
+                  <p className="mt-0.5 opacity-90">
                     Confirme se o backend FastAPI está rodando e acessível em{" "}
                     <code className="font-mono">
                       {process.env.NEXT_PUBLIC_API_URL ||
@@ -536,59 +582,89 @@ export function ChatWorkspace() {
             )}
 
             {detailQuery.isLoading && activeConversationId !== null ? (
-              <div className="flex items-center justify-center gap-2.5 py-16 text-sm text-text-secondary">
-                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              <div className="flex items-center justify-center gap-2.5 py-20 text-sm text-text-secondary">
+                <Loader2 className="h-5 w-5 animate-spin text-secondary" />
                 <span>Carregando mensagens da conversa...</span>
               </div>
             ) : showEmptyWelcome ? (
-              <div className="space-y-6 py-4 sm:py-8">
-                <div className="space-y-2 text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                    <Sparkles className="h-6 w-6" />
+              <div className="space-y-8 py-6 sm:py-12">
+                {/* Hero editorial */}
+                <div className="space-y-4 text-center">
+                  <div className="arcane-glow mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-secondary/40 bg-gradient-to-br from-primary/15 via-card to-secondary/15 text-primary dark:text-secondary">
+                    <Logo size={36} />
                   </div>
-                  <h2 className="text-lg font-bold text-foreground sm:text-xl">
-                    Tire dúvidas de regras ou crie seu personagem
-                  </h2>
-                  <p className="mx-auto max-w-xl text-xs leading-relaxed text-text-secondary sm:text-sm">
-                    Todas as respostas são fundamentadas exclusivamente nos
-                    trechos recuperados do{" "}
-                    <strong>
-                      {activeSystem?.name || "Dungeons & Dragons SRD 5.2.1"}
-                    </strong>
-                    , exibindo as citações do livro. No SRD 5.2.1, o assistente
-                    responde em{" "}
-                    <strong>
-                      {activeSystem
-                        ? formatLanguageLabel(activeSystem.response_language)
-                        : "Inglês (EN)"}
-                    </strong>
-                    .
-                  </p>
+
+                  <div className="space-y-2">
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-secondary/35 bg-secondary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-secondary">
+                      <Sparkles className="h-3 w-3" />
+                      <span>Polaris · Grounded RAG</span>
+                    </div>
+
+                    <h2 className="font-display text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
+                      Tire dúvidas de regras ou crie seu personagem
+                    </h2>
+
+                    <p className="mx-auto max-w-xl text-xs leading-relaxed text-text-secondary sm:text-sm">
+                      Respostas fundamentadas exclusivamente nos trechos
+                      recuperados do{" "}
+                      <strong className="font-semibold text-text-primary">
+                        {activeSystem?.name || "Dungeons & Dragons SRD 5.2.1"}
+                      </strong>
+                      , com citações verificáveis do livro. Idioma das
+                      respostas:{" "}
+                      <strong className="font-semibold text-text-primary">
+                        {activeSystem
+                          ? formatLanguageLabel(activeSystem.response_language)
+                          : "Inglês (EN)"}
+                      </strong>
+                      .
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-[11px] text-text-secondary">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-divider/70 bg-card/80 px-3 py-1">
+                      <ShieldCheck className="h-3.5 w-3.5 text-success" />
+                      Grounding estrito
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-divider/70 bg-card/80 px-3 py-1">
+                      <BookOpen className="h-3.5 w-3.5 text-secondary" />
+                      Até 5 citações por resposta
+                    </span>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {/* Cartas de consulta inicial */}
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   {STARTER_PROMPTS.map((item) => {
                     const Icon = item.icon;
 
                     return (
                       <button
                         key={item.prompt}
-                        className="group flex items-start gap-3 rounded-2xl border border-divider bg-card p-3.5 text-left transition-all hover:border-primary/50 hover:shadow-sm disabled:opacity-50"
+                        className="group relative flex items-start gap-3.5 rounded-2xl border border-divider/70 bg-card p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-secondary/55 hover:shadow-md disabled:pointer-events-none disabled:opacity-50"
                         disabled={isBusy || systems.length === 0}
                         type="button"
                         onClick={() => void submitQuestion(item.prompt)}
                       >
-                        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                        <div
+                          className={clsx(
+                            "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105",
+                            item.accent,
+                          )}
+                        >
                           <Icon className="h-4 w-4" />
                         </div>
-                        <div className="min-w-0 space-y-1">
-                          <span className="block text-[11px] font-semibold uppercase tracking-wide text-text-secondary">
+
+                        <div className="min-w-0 flex-1 space-y-1 pr-4">
+                          <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-text-muted">
                             {item.category}
                           </span>
-                          <span className="block text-xs font-medium leading-snug text-foreground">
+                          <span className="block text-xs font-medium leading-snug text-text-primary sm:text-[13px]">
                             {item.prompt}
                           </span>
                         </div>
+
+                        <ArrowUpRight className="absolute right-3.5 top-3.5 h-4 w-4 text-text-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-secondary" />
                       </button>
                     );
                   })}
@@ -609,26 +685,26 @@ export function ChatWorkspace() {
           </div>
         </div>
 
-        {/* Rodapé: Alerta de erro + Composer + Atribuição CC BY 4.0 */}
-        <div className="shrink-0 border-t border-divider bg-card/90 px-4 py-3 backdrop-blur-sm sm:px-6">
+        {/* Rodapé: Alerta + Composer Flutuante + Atribuição */}
+        <div className="relative z-10 shrink-0 border-t border-divider/60 bg-card/85 px-4 py-3.5 backdrop-blur-md sm:px-6">
           <div className="mx-auto max-w-3xl space-y-2.5">
             {actionError && (
               <div
                 className={clsx(
                   "flex items-start justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs",
                   actionError.isRateLimit
-                    ? "border-amber-400/60 bg-amber-100/70 text-amber-900 dark:border-amber-600/50 dark:bg-amber-950/40 dark:text-amber-200"
-                    : "border-red-400/50 bg-red-100/70 text-red-800 dark:border-red-700/60 dark:bg-red-900/30 dark:text-red-300",
+                    ? "border-attention/45 bg-attention/12 text-attention"
+                    : "border-danger/40 bg-danger/10 text-danger",
                 )}
                 role="alert"
               >
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{actionError.message}</span>
+                  <span className="leading-relaxed">{actionError.message}</span>
                 </div>
                 <button
                   aria-label="Fechar alerta"
-                  className="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100"
+                  className="shrink-0 rounded p-0.5 opacity-75 hover:opacity-100"
                   type="button"
                   onClick={() => setActionError(null)}
                 >
@@ -638,19 +714,19 @@ export function ChatWorkspace() {
             )}
 
             <form
-              className="flex items-end gap-2 rounded-2xl border border-divider bg-background px-3.5 py-2 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
+              className="flex items-end gap-2.5 rounded-2xl border border-divider/80 bg-background px-4 py-2.5 shadow-sm transition-all focus-within:border-secondary/75 focus-within:ring-2 focus-within:ring-secondary/20"
               onSubmit={handleFormSubmit}
             >
               <textarea
                 ref={textareaRef}
                 aria-label="Digite sua pergunta sobre regras ou criação de personagem"
-                className="max-h-36 min-h-[40px] flex-1 resize-none bg-transparent py-2 text-sm text-foreground placeholder:text-text-secondary focus:outline-none disabled:opacity-60"
+                className="max-h-36 min-h-[38px] flex-1 resize-none bg-transparent py-1.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none disabled:opacity-60"
                 disabled={isBusy || systems.length === 0}
                 maxLength={MAX_QUESTION_LENGTH}
                 placeholder={
                   systems.length === 0
                     ? "Aguardando sistema indexado..."
-                    : "Ask a rules question or build a character... (Enter envia, Shift+Enter quebra linha)"
+                    : "Ask a rules question or build a character..."
                 }
                 rows={1}
                 value={draft}
@@ -658,22 +734,24 @@ export function ChatWorkspace() {
                 onKeyDown={handleComposerKeyDown}
               />
 
-              <div className="flex shrink-0 items-center gap-2 pb-1">
-                <span
-                  className={clsx(
-                    "hidden font-mono text-[11px] sm:inline",
-                    draft.length > MAX_QUESTION_LENGTH * 0.9
-                      ? "text-danger"
-                      : "text-text-secondary",
-                  )}
-                >
-                  {draft.length}/{MAX_QUESTION_LENGTH}
-                </span>
+              <div className="flex shrink-0 items-center gap-2.5 pb-0.5">
+                {draft.length > 0 && (
+                  <span
+                    className={clsx(
+                      "hidden font-mono text-[11px] sm:inline",
+                      draft.length > MAX_QUESTION_LENGTH * 0.9
+                        ? "text-danger"
+                        : "text-text-muted",
+                    )}
+                  >
+                    {draft.length}/{MAX_QUESTION_LENGTH}
+                  </span>
+                )}
 
                 <Button
                   isIconOnly
                   aria-label="Enviar mensagem"
-                  className="bg-primary text-white hover:bg-primary/90"
+                  className="bg-button-gradient text-white shadow-sm transition-transform hover:opacity-95 active:scale-95 disabled:opacity-40"
                   isDisabled={!draft.trim() || isBusy || systems.length === 0}
                   isLoading={isBusy}
                   radius="lg"
@@ -685,8 +763,11 @@ export function ChatWorkspace() {
               </div>
             </form>
 
-            <div className="text-center">
+            <div className="flex flex-col items-center justify-between gap-1 text-center sm:flex-row">
               <SrdAttribution compact />
+              <span className="hidden shrink-0 font-mono text-[10px] text-text-muted sm:inline">
+                Enter envia · Shift+Enter quebra linha
+              </span>
             </div>
           </div>
         </div>

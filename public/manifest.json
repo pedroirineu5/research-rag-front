@@ -1,15 +1,21 @@
 {
-  "name": "Research RAG",
-  "short_name": "Research RAG",
-  "description": "Plataforma de pesquisa assistida por RAG.",
+  "name": "Polaris — Assistente de Regras RPG",
+  "short_name": "Polaris",
+  "description": "Assistente conversacional para regras e criação de personagens com base no Dungeons & Dragons SRD 5.2.1.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#03428e",
+  "background_color": "#0d0b11",
+  "theme_color": "#d9485b",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
-  "icons": [],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
   "categories": ["productivity", "utilities"],
   "lang": "pt-BR",
   "dir": "ltr"

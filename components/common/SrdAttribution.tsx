@@ -18,22 +18,22 @@ export function SrdAttribution({
     return (
       <p
         className={clsx(
-          "text-xs leading-relaxed text-text-secondary",
+          "text-[11px] leading-relaxed text-text-muted",
           className,
         )}
       >
         Inclui material do{" "}
         <a
-          className="font-medium text-primary underline-offset-2 hover:underline"
+          className="font-medium text-primary underline-offset-2 hover:underline dark:text-secondary"
           href={siteConfig.srdUrl}
           rel="noopener noreferrer"
           target="_blank"
         >
           System Reference Document 5.2.1 (“SRD 5.2.1”)
         </a>{" "}
-        por Wizards of the Coast LLC, licenciado sob{" "}
+        por Wizards of the Coast LLC, sob{" "}
         <a
-          className="font-medium text-primary underline-offset-2 hover:underline"
+          className="font-medium text-primary underline-offset-2 hover:underline dark:text-secondary"
           href={siteConfig.ccByUrl}
           rel="noopener noreferrer"
           target="_blank"
@@ -52,7 +52,7 @@ export function SrdAttribution({
       This work includes material from the System Reference Document 5.2.1 (“SRD
       5.2.1”) by Wizards of the Coast LLC, available at{" "}
       <a
-        className="font-medium text-primary underline-offset-2 hover:underline"
+        className="font-medium text-primary underline-offset-2 hover:underline dark:text-secondary"
         href={siteConfig.srdUrl}
         rel="noopener noreferrer"
         target="_blank"
@@ -62,7 +62,7 @@ export function SrdAttribution({
       . The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0
       International License, available at{" "}
       <a
-        className="font-medium text-primary underline-offset-2 hover:underline"
+        className="font-medium text-primary underline-offset-2 hover:underline dark:text-secondary"
         href={siteConfig.ccByUrl}
         rel="noopener noreferrer"
         target="_blank"

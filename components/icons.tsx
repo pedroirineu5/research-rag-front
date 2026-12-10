@@ -2,6 +2,9 @@ import * as React from "react";
 
 import { IconSvgProps } from "@/lib/types";
 
+/**
+ * Emblema Polaris — Estrela Polar inscrita em um octógono/d20 facetado.
+ */
 export const Logo: React.FC<IconSvgProps> = ({
   size = 36,
   width,
@@ -12,27 +15,34 @@ export const Logo: React.FC<IconSvgProps> = ({
     aria-hidden="true"
     fill="none"
     height={height || size}
-    viewBox="0 0 36 36"
+    viewBox="0 0 40 40"
     width={width || size}
     xmlns="http://www.w3.org/2000/svg"
     {...props}
   >
-    <rect
-      height="28"
-      rx="8"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      width="28"
-      x="4"
-      y="4"
-    />
+    {/* Moldura hexagonal/d20 */}
     <path
-      d="M12 14h12M12 18.5h8M12 23h5"
+      d="M20 3.2L34.5 11.6V28.4L20 36.8L5.5 28.4V11.6L20 3.2Z"
+      stroke="currentColor"
+      strokeLinejoin="round"
+      strokeOpacity="0.88"
+      strokeWidth="2.1"
+    />
+    {/* Facetas internas sutis */}
+    <path
+      d="M20 3.2V9.5M34.5 11.6L28.8 14.9M34.5 28.4L28.8 25.1M20 36.8V30.5M5.5 28.4L11.2 25.1M5.5 11.6L11.2 14.9"
       stroke="currentColor"
       strokeLinecap="round"
-      strokeWidth="2.4"
+      strokeOpacity="0.35"
+      strokeWidth="1.4"
     />
-    <circle cx="24" cy="22.5" fill="currentColor" r="2.2" />
+    {/* Estrela Polaris de 4 pontas */}
+    <path
+      d="M20 9.8L22.55 17.45L30.2 20L22.55 22.55L20 30.2L17.45 22.55L9.8 20L17.45 17.45L20 9.8Z"
+      fill="currentColor"
+    />
+    {/* Núcleo luminoso */}
+    <circle cx="20" cy="20" fill="var(--background, #0d0b11)" r="2.1" />
   </svg>
 );
 

@@ -30,7 +30,7 @@ export default function SystemLayoutClient({
   const isFullHeightChat = pathname.startsWith("/sistema/chat");
 
   return (
-    <div className="relative min-h-dvh">
+    <div className="relative min-h-dvh bg-background text-text-primary">
       {/* Sidebar fixa (desktop) + drawer (mobile) */}
       <NavbarLateral isNavOpen={isNavOpen} setIsNavOpen={setIsNavOpen} />
 
@@ -39,18 +39,18 @@ export default function SystemLayoutClient({
         {/* Gatilho do drawer no mobile */}
         <button
           aria-label="Abrir menu de navegação"
-          className="fixed left-3 top-2.5 z-40 rounded-lg p-1.5 text-foreground hover:bg-default-100 lg:hidden"
+          className="fixed left-3 top-3 z-40 rounded-xl border border-divider/60 bg-card/90 p-2 text-text-primary shadow-sm backdrop-blur-md transition-colors hover:border-secondary/50 lg:hidden"
           type="button"
           onClick={() => setIsNavOpen(true)}
         >
-          <Menu aria-hidden="true" size={24} />
+          <Menu aria-hidden="true" size={20} />
         </button>
 
-        <main className="grow bg-background text-foreground">{children}</main>
+        <main className="grow bg-background text-text-primary">{children}</main>
 
         {!isFullHeightChat && (
-          <footer className="space-y-1 border-t border-divider bg-card px-4 py-4 text-center text-xs text-text-secondary">
-            <p>
+          <footer className="space-y-1.5 border-t border-divider/60 bg-surface/60 px-4 py-5 text-center text-xs text-text-secondary">
+            <p className="font-medium text-text-primary/80">
               © {new Date().getFullYear()} {siteConfig.copyright}
             </p>
             <SrdAttribution compact />

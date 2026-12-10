@@ -1,73 +1,42 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Switch } from "@heroui/react";
-import { Sun, Moon, Calendar } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 
 export const ThemeSwitcher = () => {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [isMounted, setIsMounted] = useState(false);
-  const [currentDate, setCurrentDate] = useState("");
 
-  // Garante que o componente só seja renderizado no cliente para evitar hydration mismatch.
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  // Formata a data uma vez que o componente é montado.
-  useEffect(() => {
-    const date = new Date();
-    const options: Intl.DateTimeFormatOptions = {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    };
-    // Formata a data para "10 de Setembro, 2025"
-    const formattedDate = new Intl.DateTimeFormat("pt-BR", options)
-      .format(date)
-      .replace(" de ", " de ");
-
-    setCurrentDate(formattedDate);
-  }, []);
-
   if (!isMounted) {
-    // Renderiza um placeholder ou nada enquanto o tema está sendo determinado.
     return (
-      <div className="flex items-center gap-4 h-[40px]">
-        <div className="w-[60px] h-[32px] bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse" />
-        <div className="w-[140px] h-[20px] bg-gray-200 dark:bg-gray-700 rounded-md animate-pulse" />
-        <div className="w-[36px] h-[36px] bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse" />
-      </div>
+      <div className="h-9 w-28 animate-pulse rounded-full border border-divider/40 bg-card/60" />
     );
   }
 
-  const isLightMode = theme === "light";
+  const isDark = resolvedTheme === "dark";
 
   return (
-    <div className="flex items-center gap-4">
-      <Switch
-        classNames={{
-          wrapper:
-            "group-data-[selected=true]:bg-primary group-data-[selected=true]:text-white bg-white text-primary",
-          thumb:
-            "w-6 h-6 bg-primary text-white group-data-[selected=true]:bg-white group-data-[selected=true]:text-primary",
-          startContent: "text-white",
-          endContent: "text-primary",
-        }}
-        color="success"
-        endContent={<Moon />}
-        isSelected={isLightMode}
-        size="lg"
-        startContent={<Sun />}
-        onValueChange={() => setTheme(isLightMode ? "dark" : "light")}
-      />
-      <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
-        {currentDate}
+    <button
+      aria-label={isDark ? "Ativar modo claro" : "Ativar modo escuro"}
+      className="group inline-flex items-center gap-2 rounded-full border border-divider/60 bg-card/85 px-3 py-1.5 text-xs font-medium text-text-primary shadow-sm backdrop-blur-md transition-all hover:border-secondary/60 hover:bg-card"
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+    >
+      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-primary transition-transform duration-300 group-hover:rotate-12 dark:bg-secondary/20 dark:text-secondary">
+        {isDark ? (
+          <Sun className="h-3.5 w-3.5" />
+        ) : (
+          <Moon className="h-3.5 w-3.5" />
+        )}
       </span>
-      <div className="flex items-center justify-center p-2 bg-primary rounded-full dark:bg-white">
-        <Calendar className="w-5 h-5 text-white dark:text-primary" />
-      </div>
-    </div>
+      <span className="pr-0.5 text-text-secondary group-hover:text-text-primary">
+        {isDark ? "Pergaminho" : "Obsidiana"}
+      </span>
+    </button>
   );
 };
